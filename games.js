@@ -78,3 +78,40 @@ document.getElementById('game-reverse').addEventListener('click', function (even
     event.preventDefault();
     startReverse();
 });
+// Игра "Камень, ножницы, бумага"
+
+function startRPS() {
+    const choices = ['камень', 'ножницы', 'бумага'];
+    const userChoice = prompt('Твой ход: камень, ножницы или бумага?');
+
+    if (userChoice === null) {
+        return; 
+    }
+    const user = userChoice.toLowerCase().trim();
+    if (!choices.includes(user)) {
+        alert('Такого варианта нет. Введи: камень, ножницы или бумага');
+        return;
+    }
+    const computer = choices[Math.floor(Math.random() * choices.length)];
+
+    // Определяем победителя
+    let result;
+
+    if (user === computer) {
+        result = 'Ничья!';
+    } else if (
+        (user === 'камень' && computer === 'ножницы') ||
+        (user === 'ножницы' && computer === 'бумага') ||
+        (user === 'бумага' && computer === 'камень')
+    ) {
+        result = 'Ты победил!';
+    } else {
+        result = 'Компьютер победил :(';
+    }
+ // Выводим выборы и результат
+    alert(`Ты выбрал: ${user}\nКомпьютер выбрал: ${computer}\n${result}`);
+}
+document.getElementById('game-rps').addEventListener('click', function (event) {
+    event.preventDefault();
+    startRPS();
+});

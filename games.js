@@ -1,27 +1,28 @@
 // Игра 'Угадай число'
 function startGuessNumber() {
-
     const secretNumber = Math.floor(Math.random() * 100) + 1;
 
-    let guess = Number(prompt('Угадай число от 1 до 100'));
+    let guess = prompt('Угадай число от 1 до 100');
 
-    while (guess !== secretNumber) {
-        if (isNaN(guess) || guess < 1 || guess > 100) {
-            guess = Number(prompt('Введите число от 1 до 100'));
-        } else if (guess < secretNumber) {
-            guess = Number(prompt('Загаданное число больше. Попробуй ещё раз'));
+    while (guess !== null && Number(guess) !== secretNumber) {
+        const guessedNumber = Number(guess);
+
+        if (isNaN(guessedNumber) || guessedNumber < 1 || guessedNumber > 100) {
+            guess = prompt('Введите число от 1 до 100');
+        } else if (guessedNumber < secretNumber) {
+            guess = prompt('Загаданное число больше. Попробуй ещё раз');
         } else {
-            guess = Number(prompt('Загаданное число меньше. Попробуй ещё раз'));
+            guess = prompt('Загаданное число меньше. Попробуй ещё раз');
         }
     }
 
-    alert(`Поздравляю! Ты угадал число ${secretNumber}`);
+    if (guess !== null) {
+        alert(`Поздравляю! Ты угадал число ${secretNumber}`);
+    }
 }
 
 // Игра 'Простая арифметика'
-
 function startMath() {
-
     const operations = ['+', '-', '*', '/'];
     const operation = operations[Math.floor(Math.random() * operations.length)];
 
@@ -42,12 +43,18 @@ function startMath() {
         b = Math.floor(Math.random() * 10) + 1;
         correctAnswer = a * b;
     } else {
-        b = Math.floor(Math.random() * 9) + 2;       
-        correctAnswer = Math.floor(Math.random() * 10) + 1; 
+        b = Math.floor(Math.random() * 9) + 2;
+        correctAnswer = Math.floor(Math.random() * 10) + 1;
         a = b * correctAnswer;
     }
 
-    const answer = Number(prompt(`Реши задачу: ${a} ${operation} ${b}`));
+    const answerInput = prompt(`Реши задачу: ${a} ${operation} ${b}`);
+
+    if (answerInput === null) {
+        return; // пользователь вышел из игры
+    }
+
+    const answer = Number(answerInput);
 
     if (answer === correctAnswer) {
         alert('Верно! Отличная работа');
@@ -55,6 +62,7 @@ function startMath() {
         alert(`Ошибка. Правильный ответ: ${correctAnswer}`);
     }
 }
+
 // Игра 'Переверни текст'
 function startReverse() {
     const text = prompt('Введите текст, который нужно перевернуть');
@@ -66,32 +74,23 @@ function startReverse() {
     const reversed = text.split('').reverse().join('');
     alert(reversed);
 }
-document.getElementById('game-guess').addEventListener('click', function (event) {
-    event.preventDefault();
-    startGuessNumber();
-});
-document.getElementById('game-math').addEventListener('click', function (event) {
-    event.preventDefault();
-    startMath();
-});
-document.getElementById('game-reverse').addEventListener('click', function (event) {
-    event.preventDefault();
-    startReverse();
-});
-// Игра "Камень, ножницы, бумага"
 
+// Игра 'Камень, ножницы, бумага'
 function startRPS() {
     const choices = ['камень', 'ножницы', 'бумага'];
     const userChoice = prompt('Твой ход: камень, ножницы или бумага?');
 
     if (userChoice === null) {
-        return; 
+        return;
     }
+
     const user = userChoice.toLowerCase().trim();
+
     if (!choices.includes(user)) {
         alert('Такого варианта нет. Введи: камень, ножницы или бумага');
         return;
     }
+
     const computer = choices[Math.floor(Math.random() * choices.length)];
 
     // Определяем победителя
@@ -108,10 +107,85 @@ function startRPS() {
     } else {
         result = 'Компьютер победил :(';
     }
- // Выводим выборы и результат
+
+    // Выводим выборы и результат
     alert(`Ты выбрал: ${user}\nКомпьютер выбрал: ${computer}\n${result}`);
 }
+
+// Простая викторина
+// correctAnswer — номер правильного варианта (1, 2 или 3)
+const quiz = [
+    {
+        question: 'Какой цвет небо?',
+        options: ['1. Красный', '2. Синий', '3. Зеленый'],
+        correctAnswer: 2
+    },
+    {
+        question: 'Сколько дней в неделе?',
+        options: ['1. Шесть', '2. Семь', '3. Восемь'],
+        correctAnswer: 2
+    },
+    {
+        question: 'Сколько у человека пальцев на одной руке?',
+        options: ['1. Четыре', '2. Пять', '3. Шесть'],
+        correctAnswer: 2
+    }
+];
+
+// Запуск викторины
+function startQuiz() {
+    let correctCount = 0;
+
+    for (let i = 0; i < quiz.length; i++) {
+        const message = `${quiz[i].question}\n${quiz[i].options.join('\n')}`;
+        const answer = prompt(message);
+
+        if (answer === null) {
+            return; // пользователь вышел из викторины
+        }
+
+        if (Number(answer) === quiz[i].correctAnswer) {
+            correctCount++;
+        }
+    }
+
+    alert(`Вы ответили правильно на ${correctCount} из ${quiz.length} вопросов!`);
+}
+
+// Игра 'Генератор случайных цветов'
+function startColors() {
+    // Случайный цвет в формате #RRGGBB
+    const randomColor = '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+    document.body.style.backgroundColor = randomColor;
+}
+
+// Обработчики запуска игр
+document.getElementById('game-guess').addEventListener('click', function (event) {
+    event.preventDefault();
+    startGuessNumber();
+});
+
+document.getElementById('game-math').addEventListener('click', function (event) {
+    event.preventDefault();
+    startMath();
+});
+
+document.getElementById('game-reverse').addEventListener('click', function (event) {
+    event.preventDefault();
+    startReverse();
+});
+
 document.getElementById('game-rps').addEventListener('click', function (event) {
     event.preventDefault();
     startRPS();
+});
+
+document.getElementById('game-quiz').addEventListener('click', function (event) {
+    event.preventDefault();
+    startQuiz();
+});
+
+document.getElementById('game-colors').addEventListener('click', function (event) {
+    event.preventDefault();
+    startColors();
 });

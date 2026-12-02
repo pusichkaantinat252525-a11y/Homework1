@@ -1,3 +1,31 @@
+function smoothScrollTo(targetId) {
+    const target = document.getElementById(targetId);
+
+    if (!target) {
+        return;
+    }
+
+    const startY = window.scrollY;
+    const targetY = startY + target.getBoundingClientRect().top;
+    const duration = 800;
+    const startTime = performance.now();
+
+    function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const easing = progress < 0.5
+            ? 2 * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+        window.scrollTo(0, startY + (targetY - startY) * easing);
+
+        if (progress < 1) {
+            requestAnimationFrame(step);
+        }
+    }
+
+    requestAnimationFrame(step);
+}
+
 // Игра 'Угадай число'
 function startGuessNumber() {
     const secretNumber = Math.floor(Math.random() * 100) + 1;
@@ -108,12 +136,10 @@ function startRPS() {
         result = 'Компьютер победил :(';
     }
 
-    // Выводим выборы и результат
     alert(`Ты выбрал: ${user}\nКомпьютер выбрал: ${computer}\n${result}`);
 }
 
 // Простая викторина
-// correctAnswer — номер правильного варианта (1, 2 или 3)
 const quiz = [
     {
         question: 'Какой цвет небо?',
@@ -141,7 +167,7 @@ function startQuiz() {
         const answer = prompt(message);
 
         if (answer === null) {
-            return; // пользователь вышел из викторины
+            return; 
         }
 
         if (Number(answer) === quiz[i].correctAnswer) {
@@ -154,10 +180,27 @@ function startQuiz() {
 
 // Игра 'Генератор случайных цветов'
 function startColors() {
-    // Случайный цвет в формате #RRGGBB
     const randomColor = '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+
     document.body.style.backgroundColor = randomColor;
+    document.querySelector('.mini-games').style.backgroundColor = randomColor;
 }
+
+
+const gameCards = document.querySelectorAll('.game-card');
+
+gameCards.forEach(function (card) {
+    card.addEventListener('click', function (event) {
+        event.preventDefault();
+        smoothScrollTo(card.getAttribute('href').slice(1));
+    });
+});
+
+// Кнопка «Поехали!» — плавный скролл к мини-играм
+document.querySelector('.welcome__link').addEventListener('click', function (event) {
+    event.preventDefault();
+    smoothScrollTo('mini-games');
+});
 
 // Обработчики запуска игр
 document.getElementById('game-guess').addEventListener('click', function (event) {
